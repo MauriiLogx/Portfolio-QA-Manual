@@ -8,9 +8,9 @@ Prueba manual de calidad (funcional, visual, de contenido y de compatibilidad) s
 |---|---|
 | **Tipo de prueba** | Manual: funcional, visual, de contenido y de compatibilidad |
 | **Fecha de ejecución** | 03-12-2026 |
-| **Responsable** | [Nombre] |
-| **Versión probada** | [Indicar commit, archivo o URL de staging] |
-| **Dispositivos** | [Completar: modelos de celular, tableta y navegadores] |
+| **Responsable** | [Mauricio Faundez] |
+| **Versión probada** | [V3] |
+| **Dispositivos** | [Celular-PC] |
 | **Resultado** | 41 de 41 pruebas aprobadas, con observaciones pendientes de confirmación |
 
 ---
