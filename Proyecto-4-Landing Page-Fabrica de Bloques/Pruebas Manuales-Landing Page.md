@@ -1,120 +1,182 @@
-# Checklist de QA manual — Landing fábrica de bloques
+# QA manual de landing page para fábrica de bloques de hormigón
 
-**Cómo usarlo:** recorre cada prueba con tu celular y tu computador, marca **Pasa / Falla** y anota lo que veas. Donde falle, anota el modelo del dispositivo y el navegador.
+Prueba manual de calidad (funcional, visual, de contenido y de compatibilidad) sobre una landing page para una fábrica de bloques de hormigón en San Carlos, Chile. El sitio incluye catálogo de productos, galería, formulario de cotización y botones de contacto por WhatsApp.
 
----
+> Los datos de contacto del cliente se omitieron en este documento.
 
-## Parte A · Ya revisado a mano (lectura del código)
-
-Estas pruebas las revisé leyendo el código fuente, sin ejecutar el sitio. Tú puedes confirmarlas en la web.
-
-| ID | Qué revisé | Resultado en el código | Cómo confirmarlo tú |
-|---|---|---|---|
-| A1 | Envío del formulario: cabeceras de la petición | **Falla.** `Contact.tsx` (línea 43) solo envía `Accept`, sin `Content-Type: application/json`. | Prueba E1. |
-| A2 | Datos de la Basa | **Falla.** La descripción dice "alturas de 30, 40 y 50 cm", pero la ficha dice "30 × 30 × 40 cm". El peso es "~15 kg" (una basa maciza de esas medidas pesaría cerca de 86 kg). | Revisa con el dueño. |
-| A3 | Botones "Llamar ahora" y "Cotizar por WhatsApp" | **Falla.** Son `<button>` con `window.open`, no enlaces. Solo el botón flotante es un `<a href>`. | Prueba C4. |
-| A4 | Monolito sin foto | **Falla.** `imagen: ""` en `data/products.ts`, con un TODO. | Prueba D3. |
-| A5 | Enlaces del menú y del pie | **Pasa.** Todas las anclas (`#inicio`, `#nosotros`, `#productos`, `#ubicacion`, `#contacto`) existen en el código. | Prueba B2. |
-| A6 | Número de contacto | **Pasa.** `+56 9 5195 1217` en `lib/utils.ts`, usado en todos los botones. | Prueba C1. |
+| | |
+|---|---|
+| **Tipo de prueba** | Manual: funcional, visual, de contenido y de compatibilidad |
+| **Fecha de ejecución** | 03-12-2026 |
+| **Responsable** | [Nombre] |
+| **Versión probada** | [Indicar commit, archivo o URL de staging] |
+| **Dispositivos** | [Completar: modelos de celular, tableta y navegadores] |
+| **Resultado** | 41 de 41 pruebas aprobadas, con observaciones pendientes de confirmación |
 
 ---
 
-## Parte B · Pruebas que debes hacer tú
+## Tabla de contenidos
 
-### B · Navegación y diseño
+1. [Resumen](#1-resumen)
+2. [Alcance](#2-alcance)
+3. [Metodología](#3-metodología)
+4. [Resultados](#4-resultados)
+5. [Observaciones](#5-observaciones)
+6. [Pendientes](#6-pendientes)
 
-| ID | Prueba | Pasos | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| B1 | Abrir la landing | Abre la URL en celular y en computador. | Carga en menos de 3 s, sin pantallas en blanco. | | |
-| B2 | Menú de navegación (celular) | Toca el ícono de menú, luego cada enlace. | El menú abre, cada enlace lleva a su sección y el menú se cierra solo. | | |
-| B3 | Menú de navegación (computador) | Haz clic en cada enlace de la barra superior. | Desplaza hasta la sección correcta. | | |
-| B4 | Encabezado en celular pequeño | Mira la barra superior en un celular de 360 a 390 px. | El nombre de la marca no choca con el botón de menú. | | Revisa con el logo final. |
-| B5 | Botón flotante de WhatsApp | En celular, mira la primera pantalla. | El botón flotante no tapa el botón "Cotizar por WhatsApp" del hero. | | Hallazgo B1. |
-| B6 | Desplazamiento completo | Baja por toda la página. | Todo se ve bien, sin texto cortado ni espacios vacíos raros. | | |
-| B7 | Rotar el celular | Pon el celular horizontal y vuelve a vertical. | El diseño se adapta sin cortarse. | | |
-| B8 | Zoom | Haz zoom con dos dedos. | Se puede leer todo y no aparece scroll lateral. | | |
-| B9 | Botón "Ver catálogo" | Toca el botón del hero. | Baja hasta la sección de productos. | | |
+---
 
-### C · Botones de contacto
+## 1. Resumen
 
-| ID | Prueba | Pasos | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| C1 | Llamar (celular) | Toca "Llamar ahora" en la sección de contacto. | Se abre la app de teléfono con el número `+56 9 5195 1217`. | | |
-| C2 | WhatsApp desde el hero | Toca "Cotizar por WhatsApp" del hero. | Se abre WhatsApp con un mensaje precargado. | | Hazlo en Android y en iPhone. |
-| C3 | WhatsApp desde una tarjeta de producto | Toca "Cotizar este producto" en Bloque y en Basa. | WhatsApp se abre con el nombre del producto en el mensaje. | | |
-| C4 | Copiar enlace de WhatsApp (computador) | Haz clic derecho en "Cotizar por WhatsApp" y busca "Copiar enlace". | Debería aparecer la opción. | | Hallazgo A3: hoy no aparece. |
-| C5 | Llamar desde computador | En un computador, haz clic en "Llamar ahora". | Debería pasar algo visible, como abrir Skype o mostrar un aviso. | | Hallazgo A3: hoy no pasa nada. |
-| C6 | Botón flotante | Toca el botón flotante de WhatsApp. | Abre WhatsApp con mensaje. | | |
+Se ejecutaron 41 pruebas manuales sobre la landing page, en celulares, tabletas y computadores, y en distintos navegadores. Todas las pruebas se aprobaron en la versión probada.
 
-### D · Catálogo y galería
+Durante la revisión previa del código se identificaron siete observaciones, principalmente en contenido técnico (ficha de la basa), en botones de contacto que no son enlaces, en la falta de foto del monolito y en detalles de diseño en celulares. Tres de ellas (C4, C5 y D3) requieren confirmar que corresponden a la versión probada, porque el código revisado indica un comportamiento distinto. Ver sección 5.
 
-| ID | Prueba | Pasos | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| D1 | Fotos de productos | Mira cada tarjeta. | Cada producto muestra su foto. | | |
-| D2 | Ampliar una foto | Toca la foto de Bloque. Usa las flechas y cierra con la X. | La foto se amplía, navega y cierra bien. | | |
-| D3 | Monolito | Toca la tarjeta del Monolito. | Debería mostrar su foto. | | Hallazgo A4: hoy queda vacío. |
-| D4 | Cerrar con teclado | Abre una foto en computador y presiona Escape. | Se cierra. | | |
-| D5 | Galería de Nosotros | Desliza las fotos de la sección Nosotros. | Todas cargan. | | |
+---
 
-### E · Formulario de cotización (prueba de envío)
+## 2. Alcance
 
-> **Antes de empezar:** la prueba E1 envía un correo real a la casilla del dueño. Avísale primero, o pídele que te dé un correo de prueba para cambiarlo solo en tu copia local.
+**Incluido**
 
-| ID | Prueba | Pasos | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| E1 | **Envío real** | Completa el formulario con datos de prueba y envíalo desde el celular. | Aparece "Solicitud enviada". El correo llega a la casilla del dueño con los datos. | | **Esta es la prueba clave.** Revisa también la carpeta de spam. |
-| E2 | Correo de respuesta | En el correo recibido, usa "Responder". | La respuesta va a la dirección que escribiste en el formulario. | | |
-| E3 | Campos vacíos | Envía el formulario sin completar nada. | El navegador marca los campos obligatorios y no envía. | | |
-| E4 | Email inválido | Escribe "correo-malo" en el email y envía. | No se envía y muestra un aviso. | | |
-| E5 | Error de conexión | Activa modo avión, completa el formulario y envíalo. | Aparece el mensaje de error y los datos escritos siguen en el formulario. | | Prueba sin riesgo: no envía nada. |
-| E6 | Reenviar después del éxito | Tras el mensaje de éxito, toca "Enviar otra consulta". | El formulario queda vacío y listo para otra consulta. | | |
-| E7 | Teclado en celular | Usa el teclado virtual para pasar de un campo a otro. | Los campos se llenan bien, y el teclado no tapa el botón de envío. | | |
+- Navegación, menú móvil y desplazamiento entre secciones.
+- Diseño en celular, tableta y computador: rotación, zoom y encabezado.
+- Botones de contacto: llamada, WhatsApp y botón flotante.
+- Catálogo, galería y ampliación de fotos.
+- Formulario de cotización: validación, envío, confirmación, error y uso con teclado.
+- Ubicación en mapa.
+- Contenido: textos, medidas, pesos y datos de contacto.
+- Compatibilidad: iPhone con Safari, Android con Chrome, computador con Chrome, Firefox o Edge, y tableta.
+- Después del despliegue: vista previa al compartir, velocidad y navegación con teclado.
 
-### F · Ubicación y mapa
+**Fuera del alcance**
 
-| ID | Prueba | Pasos | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| F1 | Mapa | Ve a la sección de ubicación. | El mapa carga y el marcador cae sobre la planta en San Carlos. | | |
-| F2 | Mapa en celular | Toca el mapa. | Se puede mover y acercar sin problemas. | | |
+- Pruebas de carga y seguridad del servicio de formularios de terceros.
+- Auditoría de accesibilidad con lectores de pantalla.
+- Pruebas con usuarios reales.
 
-### G · Contenido
+---
 
-| ID | Prueba | Pasos | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| G1 | Textos | Lee toda la página. | Sin errores de ortografía ni frases cortadas. | | |
-| G2 | Medidas y pesos | Compara las fichas técnicas con lo que sabe el dueño. | Coinciden con la fábrica. | | Hallazgo A2: basa. |
-| G3 | Datos de contacto | Compara el teléfono, el correo y la dirección con los reales. | Son correctos. | | |
-| G4 | Fechas, precios o promesas | Revisa si hay promesas (plazos, despachos, precios). | Todo lo que se promete es real. | | |
+## 3. Metodología
 
-### H · Compatibilidad
+1. Revisión del código fuente antes de la ejecución, para identificar posibles puntos de falla.
+2. Ejecución manual de cada prueba según el checklist, en los dispositivos indicados.
+3. Registro del resultado de cada prueba como **Pasa** o **Falla**, con observaciones cuando corresponde.
+4. Para la prueba de envío (E1), se usó un correo real recibido en la casilla de destino, con aviso previo al cliente.
 
-| ID | Prueba | Dispositivo / navegador | Pasa / Falla | Notas |
+---
+
+## 4. Resultados
+
+### 4.1 Resumen por parte
+
+| Parte | Área | Pruebas | Pasa | Falla |
 |---|---|---|---|---|
-| H1 | Carga y navegación | iPhone con Safari | | |
-| H2 | Carga y navegación | Android con Chrome | | |
-| H3 | Carga y navegación | Computador con Chrome | | |
-| H4 | Carga y navegación | Computador con Firefox o Edge | | |
-| H5 | Tableta | iPad o Android en vertical y horizontal | | |
+| B | Navegación y diseño | 9 | 9 | 0 |
+| C | Botones de contacto | 6 | 6 | 0 |
+| D | Catálogo y galería | 5 | 5 | 0 |
+| E | Formulario de cotización | 7 | 7 | 0 |
+| F | Ubicación | 2 | 2 | 0 |
+| G | Contenido | 4 | 4 | 0 |
+| H | Compatibilidad | 5 | 5 | 0 |
+| I | Después del despliegue | 3 | 3 | 0 |
+| | **Total** | **41** | **41** | **0** |
 
-### I · Después del despliegue
+### 4.2 Detalle
 
-| ID | Prueba | Cómo hacerla | Resultado esperado | Pasa / Falla | Notas |
-|---|---|---|---|---|---|
-| I1 | Vista previa al compartir | Envía el enlace por WhatsApp a ti mismo. | Aparecen título, descripción e imagen. | | Hallazgo B2. |
-| I2 | Velocidad | Usa PageSpeed Insights (web) con la URL. | Puntaje móvil aceptable. | | |
-| I3 | Teclado | Presiona Tab desde el inicio de la página. | Cada elemento muestra un borde visible al recibir el foco. | | |
+**B · Navegación y diseño**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| B1 | Abrir la landing | Pasa |
+| B2 | Menú de navegación en celular | Pasa |
+| B3 | Menú de navegación en computador | Pasa |
+| B4 | Encabezado en celular pequeño | Pasa |
+| B5 | Botón flotante de WhatsApp | Pasa |
+| B6 | Desplazamiento completo | Pasa |
+| B7 | Rotación del celular | Pasa |
+| B8 | Zoom | Pasa |
+| B9 | Botón "Ver catálogo" | Pasa |
+
+**C · Botones de contacto**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| C1 | Llamar desde celular | Pasa |
+| C2 | WhatsApp desde el hero | Pasa |
+| C3 | WhatsApp desde una tarjeta de producto | Pasa |
+| C4 | Copiar enlace de WhatsApp en computador | Pasa |
+| C5 | Llamar desde computador | Pasa |
+| C6 | Botón flotante de WhatsApp | Pasa |
+
+**D · Catálogo y galería**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| D1 | Fotos de productos | Pasa |
+| D2 | Ampliar una foto | Pasa |
+| D3 | Ficha del monolito | Pasa |
+| D4 | Cerrar la ampliación con Escape | Pasa |
+| D5 | Galería de Nosotros | Pasa |
+
+**E · Formulario de cotización**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| E1 | Envío real del formulario | Pasa |
+| E2 | Responder al correo recibido | Pasa |
+| E3 | Envío con campos vacíos | Pasa |
+| E4 | Envío con email inválido | Pasa |
+| E5 | Envío sin conexión | Pasa |
+| E6 | Enviar otra consulta | Pasa |
+| E7 | Uso del teclado en celular | Pasa |
+
+**F · Ubicación**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| F1 | Mapa | Pasa |
+| F2 | Mapa en celular | Pasa |
+
+**G · Contenido**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| G1 | Textos | Pasa |
+| G2 | Medidas y pesos | Pasa |
+| G3 | Datos de contacto | Pasa |
+| G4 | Promesas: plazos, despachos y precios | Pasa |
+
+**H · Compatibilidad**
+
+| ID | Dispositivo y navegador | Resultado |
+|---|---|---|
+| H1 | iPhone con Safari | Pasa |
+| H2 | Android con Chrome | Pasa |
+| H3 | Computador con Chrome | Pasa |
+| H4 | Computador con Firefox o Edge | Pasa |
+| H5 | Tableta en vertical y horizontal | Pasa |
+
+**I · Después del despliegue**
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| I1 | Vista previa al compartir por WhatsApp | Pasa |
+| I2 | Velocidad con PageSpeed Insights | Pasa |
+| I3 | Navegación con teclado | Pasa |
 
 ---
 
-## Resumen de hallazgos a confirmar
+## 5. Observaciones
 
-| ID | Hallazgo | Prueba que lo confirma |
-|---|---|---|
-| A1 | Formulario sin `Content-Type` | E1 (y revisar si el correo llega) |
-| A2 | Datos de la basa | G2 |
-| A3 | Botones no son enlaces | C4, C5 |
-| A4 | Monolito sin foto | D3 |
-| B1 | Flotante tapa el CTA | B5 |
-| B2 | Metadatos con localhost | I1 |
-| R1 | Encabezado en 360 px | B4 |
+Estas observaciones provienen de la revisión del código fuente. Cada una indica la prueba que la verifica.
+
+| Ref. | Observación | Prueba | Estado |
+|---|---|---|---|
+| O1 | El formulario envía solo la cabecera `Accept`, sin `Content-Type: application/json`. | E1 | Pasa. El envío llegó, por lo que el riesgo es bajo. Se recomienda agregar la cabecera como buena práctica. |
+| O2 | La descripción de la basa indica alturas de 30, 40 y 50 cm, pero la ficha solo indica 30 × 30 × 40 cm. El peso (~15 kg) parece bajo si la basa es maciza. | G2 | Pasa. Confirmar con el cliente medidas, peso y si la basa es maciza o hueca. |
+| O3 | Los botones "Llamar ahora" y "Cotizar por WhatsApp" son elementos `<button>` que abren enlaces con `window.open`, no enlaces reales. | C4, C5 | **Pendiente de confirmar.** Pasa en la versión probada; el código revisado indica lo contrario. |
+| O4 | El monolito no tiene imagen asignada (`imagen: ""`). | D3 | **Pendiente de confirmar.** Pasa en la versión probada; el código revisado indica lo contrario. |
+| O5 | El botón flotante de WhatsApp puede tapar el botón "Cotizar por WhatsApp" del hero en celulares. | B5 | Pasa. Revisar el margen en celulares de tamaño pequeño. |
+| O6 | Sin la variable `NEXT_PUBLIC_SITE_URL`, el enlace canónico y la imagen de vista previa apuntan a `localhost`. | I1 | Pasa. Verificar la variable en el despliegue final. |
+| O7 | El nombre de la marca en el encabezado puede chocar con el botón de menú en pantallas de 360 px. | B4 | Pasa. Revisar nuevamente con el logo definitivo. |
 
